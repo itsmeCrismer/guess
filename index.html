@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Word Guessing Game ✨</title>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style>
+        .fade-in {
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .flip {
+            animation: flip 0.4s ease;
+        }
+
+        @keyframes flip {
+            0% {
+                transform: rotateY(90deg);
+            }
+
+            100% {
+                transform: rotateY(0deg);
+            }
+        }
+    </style>
+</head>
+
+<body
+    class="min-h-screen bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 flex flex-col justify-center items-center font-sans text-white">
+
+    <div id="app" class="text-center p-6 max-w-xl w-full">
+        <h1
+            class="text-5xl font-extrabold mb-8 bg-clip-text text-transparent bg-gradient-to-r from-yellow-300 to-pink-400 drop-shadow-lg animate-pulse">
+            Word Guess Game 🎯
+        </h1>
+
+        <!-- Hint -->
+        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 mb-6 shadow-lg">
+            <p class="text-lg">💡 <span class="font-semibold text-yellow-300">Hint:</span> {{ currentWord.hint }}</p>
+        </div>
+
+        <!-- Word display -->
+        <div class="flex justify-center gap-4 mb-8 flex-wrap">
+            <span v-for="(letter, index) in displayedWord" :key="index"
+                class="flip text-4xl font-bold w-12 h-14 flex justify-center items-center bg-white/20 rounded-xl shadow-md border-2 border-white/30">
+                {{ letter }}
+            </span>
+        </div>
+
+        <!-- Message -->
+        <div v-if="message" class="fade-in text-2xl font-semibold mb-6 text-yellow-300 drop-shadow-md animate-bounce">
+            {{ message }}
+        </div>
+
+        <!-- Wrong guesses -->
+        <div class="text-lg mb-6">
+            ❌ Wrong guesses: <span class="font-bold text-red-300">{{ wrongGuesses }}/6</span>
+        </div>
+
+        <!-- Letters -->
+        <div class="grid grid-cols-7 gap-3 mb-6">
+            <button v-for="letter in alphabet" :key="letter" :disabled="usedLetters.includes(letter) || gameOver"
+                @click="guessLetter(letter)"
+                class="text-lg font-bold rounded-xl py-2 transition-all duration-300 shadow-md" :class="usedLetters.includes(letter) ? 'bg-white/20 text-gray-400 cursor-not-allowed' :
+        'bg-white/80 text-indigo-800 hover:bg-yellow-300 hover:scale-105'">
+                {{ letter }}
+            </button>
+        </div>
+
+        <!-- Restart button -->
+        <button v-if="gameOver" @click="resetGame"
+            class="bg-gradient-to-r from-pink-500 to-yellow-400 text-lg font-bold px-6 py-3 rounded-2xl hover:scale-105 hover:shadow-xl transition-all duration-300">
+            🔁 Play Again
+        </button>
+    </div>
+
+    <script>
+        Vue.createApp({
+            data() {
+                return {
+                    words: [
+                        { word: "JAVASCRIPT", hint: "A popular programming language for the web" },
+                        { word: "PYTHON", hint: "A language known for its simplicity and readability" },
+                        { word: "COMPUTER", hint: "An electronic device for processing data" },
+                        { word: "KEYBOARD", hint: "You use this to type" },
+                        { word: "INTERNET", hint: "Connects people all over the world" },
+                        { word: "MONITOR", hint: "Displays what your computer is doing" },
+                        { word: "DEVELOPER", hint: "A person who writes code" },
+                        { word: "DATABASE", hint: "Stores large amounts of information" },
+                    ],
+                    currentWord: {},
+                    displayedWord: [],
+                    usedLetters: [],
+                    wrongGuesses: 0,
+                    message: "",
+                    gameOver: false,
+                    alphabet: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),
+                };
+            },
+            mounted() {
+                this.pickRandomWord();
+            },
+            methods: {
+                pickRandomWord() {
+                    const random = this.words[Math.floor(Math.random() * this.words.length)];
+                    this.currentWord = random;
+                    this.displayedWord = Array(random.word.length).fill("_");
+                    this.usedLetters = [];
+                    this.wrongGuesses = 0;
+                    this.message = "";
+                    this.gameOver = false;
+                },
+                guessLetter(letter) {
+                    if (this.usedLetters.includes(letter) || this.gameOver) return;
+
+                    this.usedLetters.push(letter);
+
+                    if (this.currentWord.word.includes(letter)) {
+                        this.currentWord.word.split("").forEach((char, index) => {
+                            if (char === letter) this.displayedWord[index] = char;
+                        });
+
+                        // Win check
+                        if (!this.displayedWord.includes("_")) {
+                            this.message = "🎉 You guessed the word!";
+                            this.gameOver = true;
+                        }
+                    } else {
+                        this.wrongGuesses++;
+                        if (this.wrongGuesses >= 6) {
+                            this.message = `💀 You lost! The word was "${this.currentWord.word}".`;
+                            this.gameOver = true;
+                        }
+                    }
+                },
+                resetGame() {
+                    this.pickRandomWord();
+                },
+            },
+        }).mount("#app");
+    </script>
+
+</body>
+
+</html>
